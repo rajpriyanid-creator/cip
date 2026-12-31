@@ -2,8 +2,7 @@
 
 **An Explainable, Adaptive Zero-Day Intrusion Detection and Incident Intelligence System**
 
-> **Master Plan (follow this first):** [`XAI_Sentinel_AGENT_PLAN.md`](XAI_Sentinel_AGENT_PLAN.md)  
-> **Zero-Mobile-Data Dataset Access:** [`docs/CLOUD_DATASET_ACCESS_ZERO_MOBILE_DATA.md`](docs/CLOUD_DATASET_ACCESS_ZERO_MOBILE_DATA.md)
+> **Master Plan (follow this first):** [`XAI_Sentinel_AGENT_PLAN.md`](XAI_Sentinel_AGENT_PLAN.md)
 
 Base paper inspiration: Sendil Vadivu et al., *"Hybrid Zero-Day Malware Detection using XGBoost, Isolation Forest, and K-Means with Explainable AI,"* IEEE ICNDIA 2026, DOI: [10.1109/ICNDIA68971.2026.11794246](https://doi.org/10.1109/ICNDIA68971.2026.11794246).
 
@@ -14,8 +13,6 @@ xai-sentinel/
 ├── XAI_Sentinel_AGENT_PLAN.md                     # Master plan (Part A/B/C: M0 -> M15, T01 -> T24)
 ├── README.md
 ├── .gitignore                                     # Excludes raw datasets, archives, binaries, secrets
-├── .github/workflows/
-│   └── download_datasets_cloud.yml                # Manual cloud dataset downloader (0 MB mobile data)
 ├── configs/
 │   └── datasets.yaml                              # Relative paths & adapter metadata for all 23 datasets
 ├── docs/
@@ -31,13 +28,12 @@ xai-sentinel/
 │   │   ├── Architecture_Explanation.md
 │   │   └── XAI_Sentinel_Architecture.mmd          # Mermaid architecture diagram
 │   ├── DATASET_CATALOG_FOR_AI.md                  # Verified catalog of all 23 datasets
-│   ├── DATASET_CARD.md                            # Milestone 0 Dataset Card
-│   └── CLOUD_DATASET_ACCESS_ZERO_MOBILE_DATA.md   # Cloud/Colab/GitHub Actions download guide
+│   └── DATASET_CARD.md                            # Milestone 0 Dataset Card
 ├── data/
-│   ├── raw/                                       # 23 datasets (~109.6 GB locally; gitignored!)
+│   ├── raw/                                       # 23 datasets (~109.6 GB locally; gitignored)
 │   ├── processed/                                 # Cleaned/split outputs (gitignored)
 │   └── README_download_log.md                     # Original download log
-├── scripts/dataset_download/                      # PowerShell scripts (paths & URL fixed for P8)
+├── scripts/dataset_download/                      # PowerShell dataset acquisition scripts
 ├── reports/dataset_profiles.json                  # Automated schema, row-count & label profile JSON
 ├── src/xai_sentinel/                              # Python package layout (Level 1 + Level 2)
 └── tests/

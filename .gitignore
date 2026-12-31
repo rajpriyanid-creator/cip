@@ -1,4 +1,4 @@
-# Datasets & large artifacts (never commit — mobile data & GitHub limits)
+# Datasets & large artifacts (never commit)
 data/*
 !data/README.md
 !data/README_download_log.md
