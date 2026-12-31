@@ -2,7 +2,8 @@
 
 **An Explainable, Adaptive Zero-Day Intrusion Detection and Incident Intelligence System**
 
-> **Master Plan (follow this first):** [`XAI_Sentinel_AGENT_PLAN.md`](XAI_Sentinel_AGENT_PLAN.md)
+> **Master Plan (follow this first):** [`XAI_Sentinel_AGENT_PLAN.md`](XAI_Sentinel_AGENT_PLAN.md)  
+> **Dataset Download Guide (for teammates):** [`docs/DATASET_DOWNLOAD_GUIDE.md`](docs/DATASET_DOWNLOAD_GUIDE.md)
 
 Base paper inspiration: Sendil Vadivu et al., *"Hybrid Zero-Day Malware Detection using XGBoost, Isolation Forest, and K-Means with Explainable AI,"* IEEE ICNDIA 2026, DOI: [10.1109/ICNDIA68971.2026.11794246](https://doi.org/10.1109/ICNDIA68971.2026.11794246).
 
@@ -28,7 +29,8 @@ xai-sentinel/
 │   │   ├── Architecture_Explanation.md
 │   │   └── XAI_Sentinel_Architecture.mmd          # Mermaid architecture diagram
 │   ├── DATASET_CATALOG_FOR_AI.md                  # Verified catalog of all 23 datasets
-│   └── DATASET_CARD.md                            # Milestone 0 Dataset Card
+│   ├── DATASET_CARD.md                            # Milestone 0 Dataset Card
+│   └── DATASET_DOWNLOAD_GUIDE.md                  # Step-by-step download guide for teammates
 ├── data/
 │   ├── raw/                                       # 23 datasets (~109.6 GB locally; gitignored)
 │   ├── processed/                                 # Cleaned/split outputs (gitignored)
