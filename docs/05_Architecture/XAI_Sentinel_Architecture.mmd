@@ -1,0 +1,37 @@
+flowchart TD
+    A[Network Traffic] --> B[Flow Extraction and Preprocessing]
+    subgraph CORE[LEVEL 1 - CORE HYBRID IDS]
+      B --> C[XGBoost Classifier]
+      C --> D[Known Attack Prediction]
+      C --> E[SHAP Explanation]
+      C --> F[Unknown or Uncertain Candidate]
+      F --> G[Isolation Forest]
+      F --> H[K-Means Behavioural Analysis]
+      G --> I[Decision Fusion]
+      H --> I
+      D --> I
+      I --> J[Core Detection Results]
+    end
+    subgraph ADV[LEVEL 2 - XAI-SENTINEL INTELLIGENCE]
+      J --> K[Autoencoder Evidence]
+      J --> L[Shared Evidence Vector]
+      E --> L
+      K --> L
+      L --> M[HDBSCAN Family Discovery]
+      L --> N[Temporal Incident Graph]
+      M --> O[Incident Intelligence]
+      N --> O
+      O --> P[Progression Analysis]
+      P --> Q[Explainable Incident Risk]
+    end
+    B --> R[Drift Monitoring]
+    J --> R
+    L --> R
+    Q --> S[Security Dashboard]
+    R --> S
+    S --> T[Analyst Review and Feedback]
+    T --> U[Verified Replay Buffer]
+    U --> V[Candidate Model Evaluation]
+    V --> W[Approved Model Version]
+    W -.-> C
+    W -.-> G

@@ -1,0 +1,150 @@
+XAI-SENTINEL
+An Explainable, Adaptive Zero-Day Intrusion Detection and Incident Intelligence System
+
+PROJECT DESCRIPTION
+
+1. PROJECT OVERVIEW
+
+XAI-Sentinel is an intelligent, explainable and adaptive machine-learning-based Intrusion Detection System (IDS). It is designed to identify known cyberattacks, detect potentially unknown or zero-day attack behaviour, explain suspicious network activity and connect individual alerts into meaningful security incidents.
+
+The project is organised into two connected levels. Level 1 is the core hybrid IDS, inspired by the supplied IEEE research paper "Hybrid Zero-Day Malware Detection using XGBoost, Isolation Forest, and K-Means with Explainable AI" (ICNDIA 2026; DOI: 10.1109/ICNDIA68971.2026.11794246). It combines XGBoost for known-attack classification, Isolation Forest for anomaly detection, K-Means for behavioural grouping and SHAP for feature-level explanations. A decision-fusion component combines detection evidence.
+
+Level 2 is the advanced XAI-Sentinel incident-intelligence extension. It consumes outputs from the core detector and adds a benign-trained Autoencoder as complementary anomaly evidence, a Shared Evidence Vector, HDBSCAN-based suspicious-family discovery, temporal incident-graph correlation, incident-risk assessment, drift monitoring and analyst-guided controlled model improvement.
+
+The core detector remains the primary foundation. The additional intelligence layer does not replace it. Collaborative or federated learning across organisations is a future extension and is not required for the primary implementation.
+
+2. PROBLEM STATEMENT
+
+Existing intrusion detection systems face several limitations:
+- Supervised models can struggle to identify attack families that were not represented in training data.
+- Anomaly detectors can classify legitimate but unusual network activity as suspicious, creating false positives.
+- Complex machine-learning predictions may not clearly explain which features influenced a decision.
+- Alerts are often examined separately, making it difficult to recognise related events that may belong to one multi-stage incident.
+- Recurring unfamiliar behaviours may not be grouped into understandable behavioural families.
+- Network behaviour changes over time, potentially reducing the effectiveness of models trained on older distributions.
+- Analyst findings are not always incorporated through a controlled, auditable model-improvement process.
+
+An integrated system is therefore needed to combine known-attack classification, suspicious-behaviour detection, explainable evidence, incident correlation and controlled adaptation.
+
+3. OBJECTIVES
+
+Primary objectives:
+1. Build a supervised model that classifies known network attacks.
+2. Detect unusual network behaviour using benign-trained unsupervised anomaly detection.
+3. Combine classifier and anomaly evidence through calibrated decision fusion.
+4. Explain supervised predictions using SHAP.
+5. Evaluate generalisation to attack families excluded from supervised training.
+
+Advanced objectives:
+6. Create a common evidence representation for suspicious events.
+7. Discover recurring suspicious behaviour families using HDBSCAN.
+8. Correlate related events through a temporal incident graph and record why edges were created.
+9. Calculate transparent incident-level risk scores.
+10. Monitor data and model drift.
+11. Support analyst-verified feedback and controlled model updates.
+
+4. CORE HYBRID DETECTION ARCHITECTURE
+
+Stage 1 - Network-flow data preparation:
+Collect benchmark flow records or authorised network telemetry. Prepare numerical and categorical features such as flow duration, protocol, source/destination ports, packet and byte counts, packet rates, inter-arrival statistics and TCP flag counts, subject to availability in each dataset. Handle missing values, duplicates, categorical encoding, scaling where required, feature selection and dataset-specific schema mapping. Split data before fitting preprocessing transformations to prevent leakage.
+
+Stage 2 - XGBoost known-attack classifier:
+Train XGBoost on labelled benign traffic and known attack classes. Output a predicted class and calibrated or otherwise validated class probabilities. The classifier is responsible for known attack recognition, not for proving that an unfamiliar flow is benign.
+
+Stage 3 - Isolation Forest anomaly detection:
+Fit an Isolation Forest primarily on benign training flows. Output an anomaly score and a threshold-based anomaly indicator. Select contamination and decision thresholds using validation data, not by assuming the proportion of attacks in deployment.
+
+Stage 4 - K-Means behavioural analysis:
+Fit K-Means on an appropriately prepared representation of benign or training traffic. Record cluster assignment and distance to the assigned centroid. A distance threshold can identify unusual cluster-relative behaviour. The IEEE paper uses five clusters and a 90th-percentile distance threshold as its experimental configuration; these values are a reference, not mandatory settings for a different network dataset.
+
+Stage 5 - Decision fusion:
+Combine XGBoost predictions, class confidence, Isolation Forest score and K-Means distance using a transparent, validation-calibrated policy. Provide at least three outcomes: known attack, suspicious/unknown candidate, and likely benign. Uncertain or conflicting results should be retained for review rather than silently treated as safe. Do not treat an anomaly as a confirmed attack.
+
+Stage 6 - SHAP explainability:
+Generate global feature-importance summaries and local explanations for XGBoost predictions. Clearly state that SHAP explains the selected model output; it does not prove causality or automatically explain Isolation Forest/K-Means. Explanations must be generated from the exact model and feature order used for inference.
+
+5. ADVANCED XAI-SENTINEL INTELLIGENCE LAYER
+
+Stage 7 - Complementary Autoencoder:
+Train a PyTorch Autoencoder primarily on benign training flows. Compute total reconstruction error and, where useful, per-feature reconstruction error. Calibrate thresholds on a validation set. Retain the model only if ablation experiments show that it adds measurable value beyond Isolation Forest and K-Means. The Autoencoder supplements, rather than replaces, the core models.
+
+Stage 8 - Shared Evidence Vector:
+Create a versioned, documented representation for each suspicious event. Potential fields include predicted class, class probabilities, SHAP contributions, Isolation Forest score, K-Means cluster and centroid distance, Autoencoder total and per-feature reconstruction errors, selected behavioural feature groups, model agreement, explanation-stability metadata and timestamp/entity context. Normalize or transform evidence consistently before similarity calculations. Keep original event metadata separate from model-evidence features.
+
+Stage 9 - HDBSCAN suspicious-family discovery:
+Apply HDBSCAN to shortlisted suspicious-event evidence vectors, not indiscriminately to all raw traffic. It can identify density-based groups without requiring a fixed cluster count and can label isolated samples as noise. Generate cautious cluster summaries from measured feature patterns. Do not assign definitive attack names without analyst confirmation or corroborating evidence.
+
+Stage 10 - Temporal incident graph:
+Represent suspicious events as event nodes and, when useful, hosts/services as entity nodes. Add edges only when documented criteria support them: shared entity, temporal proximity, evidence-vector similarity or a validated behavioural/attack-stage rule. Every edge must include a relationship type, score, timestamp window and human-readable rationale. The graph is an investigative hypothesis, not automatic proof of a common attacker or causal chain.
+
+Stage 11 - Attack-progression analysis:
+Use interpretable temporal rules and graph traversal for the first implementation. Identify possible sequences such as reconnaissance-like activity followed by authentication-related anomalies or unusual outbound communication. Present observed events, sequence logic and confidence. Do not claim to predict an attacker's next action with certainty. Graph neural networks are future work unless they outperform the rule/graph baseline.
+
+Stage 12 - Transparent incident risk:
+Aggregate detection confidence, novelty, anomaly severity, cluster support, graph-correlation strength, explanation reliability and available asset criticality/threat-intelligence context. Define and document weights or use a calibrated model. Show factor-level contributions in the dashboard. The risk score prioritises investigation; it is not a definitive statement that an incident is malicious.
+
+Stage 13 - Drift monitoring:
+Monitor input feature distributions, anomaly-score distributions, class/confidence distributions, cluster populations and reconstruction errors. Evaluate appropriate statistical or streaming drift methods, for example PSI, Kolmogorov-Smirnov tests or a suitable adaptive detector. Separate broad population drift from localised suspicious changes where evidence permits. Drift is a review signal, not proof of attack.
+
+Stage 14 - Analyst feedback and controlled learning:
+Allow analysts to label events/incidents as confirmed malicious, benign/false positive, or unresolved. Store feedback with evidence, timestamp and model version. Require validation before examples enter a retraining queue. Train a candidate model, compare it against the current champion using fixed validation and test protocols, require explicit approval and preserve rollback/version history. Never automatically promote a model solely because an analyst clicked a label.
+
+6. DATASETS AND DATA-DOMAIN DISTINCTION
+
+The supplied IEEE base paper uses CIC-MalMem-2022 memory-forensic records, not ordinary network-flow records. It describes memory artefacts such as process, handle and service statistics. The proposed XAI-Sentinel implementation is intended for network-flow datasets such as CICIDS2017, CSE-CIC-IDS2018 and UNSW-NB15. Therefore, the project adapts the paper's hybrid methodology to network-flow telemetry; it must not claim to reproduce the paper's exact feature space or experimental setup.
+
+Use one primary dataset for initial development, with additional datasets for independent/generalisation tests. Build a dataset adapter for each dataset because schemas and labels differ. Document label mapping. Do not merge incompatible feature columns without a justified mapping.
+
+7. EVALUATION
+
+Known-attack classification: precision, recall, macro-F1, per-class F1, confusion matrix, false-positive rate, PR-AUC and Matthews correlation coefficient where appropriate.
+
+Unseen-family evaluation: leave one attack family out of supervised training, train anomaly models on benign training traffic, and evaluate on held-out family samples. Repeat across multiple families. This measures generalisation to selected unseen attack families; it does not prove detection of every real-world zero-day exploit.
+
+Ablation: compare XGBoost alone; Isolation Forest alone; K-Means distance analysis; core fusion; core fusion plus Autoencoder; and full advanced intelligence components.
+
+Clustering: ARI/NMI only when valid ground-truth labels are available; also report noise ratio, cluster size distribution, cluster stability and analyst-reviewed coherence.
+
+Incident correlation: precision/recall or pairwise/cluster metrics only when reliable incident-level ground truth exists. Flow-level labels alone may not provide multi-stage incident truth. Report edge rationale quality and false associations.
+
+Explainability: evaluate SHAP consistency, stability under small perturbations, and faithfulness through controlled feature tests. Evaluate Autoencoder reconstruction evidence separately. Do not conflate SHAP values with causal explanations.
+
+Drift: detection delay, false drift alerts, missed drift events and performance before/after change.
+
+System: throughput, inference latency, explanation latency, graph construction time and memory usage.
+
+8. TECHNOLOGY STACK
+
+- Python; Pandas; NumPy; Scikit-learn
+- XGBoost
+- PyTorch Autoencoder (advanced component)
+- SHAP
+- HDBSCAN
+- NetworkX
+- FastAPI backend
+- Streamlit dashboard
+- Joblib or an equivalent safe/versioned model-artifact mechanism
+- Pytest for tests; configuration via environment variables and YAML/TOML where appropriate
+
+9. IMPLEMENTATION PRIORITY
+
+Phase 1: data understanding, preprocessing, label mapping and reproducible baseline.
+Phase 2: XGBoost, Isolation Forest, K-Means and fusion.
+Phase 3: SHAP explanations and core dashboard.
+Phase 4: strict held-out attack-family experiment and ablations.
+Phase 5: Autoencoder and shared evidence schema.
+Phase 6: HDBSCAN family discovery and analyst review.
+Phase 7: temporal graph, edge rationale, progression rules and incident risk.
+Phase 8: drift monitoring, feedback queue, model versioning and full evaluation.
+
+10. RESEARCH POSITIONING
+
+The primary contribution is a well-evaluated hybrid known/unknown-behaviour IDS adapted to network-flow telemetry. The advanced proposed contribution is explanation-grounded incident correlation: individual classifier explanations and anomaly evidence are transformed into structured event evidence that supports suspicious-family discovery and temporal incident investigation. The novelty and utility of this approach must be established through literature review, baselines, ablations and incident-level evaluation; do not claim that SHAP, HDBSCAN, graph correlation or drift monitoring are individually novel.
+
+11. SCOPE BOUNDARIES
+
+Not mandatory for the first version: federated learning across organisations, raw packet deep inspection, automated blocking/remediation, graph neural networks, multi-tenant cloud deployment and real-time production deployment. Use only authorised datasets and traffic captures. Keep threat-intelligence enrichment optional. No raw organisational-data sharing is required.
+
+12. FINAL CONCEPT
+
+XAI-Sentinel does not stop at detecting suspicious network traffic. It explains the evidence, discovers recurring unfamiliar behavioural patterns, connects related events into possible incidents and helps analysts investigate them through transparent risk assessment and controlled model improvement.

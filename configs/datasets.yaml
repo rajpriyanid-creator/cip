@@ -1,0 +1,277 @@
+# XAI-Sentinel Dataset Configuration
+# All paths are relative to the repository root (D:\projects\xai-sentinel)
+# Do NOT commit data/raw/ to version control.
+
+root: "data/raw"
+processed_dir: "data/processed"
+
+primary_dataset: "cicids2017"
+
+datasets:
+  cicids2017:
+    path: "data/raw/01_CICIDS2017/MachineLearningCVE"
+    format: "csv"
+    glob: "*.csv"
+    domain: "network_flow_cicflowmeter"
+    label_column: "Label"
+    strip_column_whitespace: true
+    drop_columns: ["Fwd Header Length.1"]
+    encoding_notes: "Replace mojibake '\\ufffd' with '-' in Web Attack labels"
+    benign_label: "BENIGN"
+    has_timestamps: false
+    has_entity_ips: false
+    role: "Level 1 primary development, core hybrid IDS, SHAP, leave-one-family-out"
+
+  unsw_nb15_split:
+    train_path: "data/raw/02_UNSW-NB15/train.csv"
+    test_path: "data/raw/02_UNSW-NB15/test.csv"
+    format: "csv"
+    domain: "network_flow_argus_bro"
+    label_column: "attack_cat"
+    binary_label_column: "label"
+    benign_label: "Normal"
+    drop_columns: ["id"]
+    role: "Level 1 secondary / cross-dataset evaluation"
+
+  unsw_nb15_full:
+    path: "data/raw/02_UNSW-NB15"
+    glob: "full_train-*.parquet"
+    format: "parquet"
+    domain: "network_flow_argus_bro"
+    label_column: "attack_cat"
+    binary_label_column: "label"
+    benign_label: "None"
+    has_timestamps: true
+    timestamp_columns: ["Stime", "Ltime"]
+    entity_columns: ["srcip", "dstip", "sport", "dsport"]
+    role: "Temporal splits, incident graph prototype, full 2.54M UNSW-NB15 flows"
+
+  nf_bot_iot_v1_mispackaged:
+    path: "data/raw/02_UNSW-NB15/NF-UNSW-NB15_extracted/NF-UNSW-NB15/data/NF-BoT-IoT.csv"
+    format: "csv"
+    domain: "netflow_v1"
+    label_column: "Attack"
+    binary_label_column: "Label"
+    benign_label: "Benign"
+    note: "WARNING: Packaged inside Mireu-Lab NF-UNSW-NB15.zip, but content is NF-BoT-IoT (600,100 rows)."
+
+  cse_cic_ids2018:
+    path: "data/raw/03_CSE-CIC-IDS2018"
+    format: "csv"
+    glob: "*.csv"
+    domain: "network_flow_cicflowmeter"
+    label_column: "Label"
+    benign_label: "Benign"
+    has_timestamps: true
+    timestamp_column: "Timestamp"
+    drop_header_repeats: true
+    note: "Thuesday-20-02-2018 has 84 cols (includes Flow ID/Src IP/Src Port/Dst IP); other 9 files have 80 cols."
+    role: "Temporal & cross-year generalization vs CICIDS2017; drift testing"
+
+  ctu13:
+    path: "data/raw/04_CTU-13/extracted/CTU-13-Dataset"
+    format: "binetflow"
+    glob: "*/*.binetflow"
+    domain: "netflow_argus_botnet"
+    label_column: "Label"
+    has_timestamps: true
+    entity_columns: ["SrcAddr", "DstAddr", "Sport", "Dport"]
+    safety_warning: "Folder also contains raw malware .exe binaries and 67.4 GB PCAP in scenario 10. NEVER execute .exe files."
+    role: "Botnet-specific validation, multi-scenario temporal evaluation"
+
+  ugr16:
+    path: "data/raw/05_UGR16/july_week5_csv.tar.gz"
+    attack_timestamps_path: "data/raw/05_UGR16/attack_ts_july_week5.csv"
+    format: "tar.gz (inner CSV is ~52.1 GB uncompressed)"
+    domain: "isp_netflow_v9"
+    role: "Long-term real ISP traffic drift / streaming evaluation (keep compressed; stream chunks)"
+
+  ton_iot_network:
+    path: "data/raw/06_ToN-IoT/train_test_network.csv"
+    format: "csv"
+    domain: "iot_iiot_network_flow_zeek"
+    label_column: "type"
+    binary_label_column: "label"
+    benign_label: "normal"
+    entity_columns: ["src_ip", "dst_ip", "src_port", "dst_port"]
+    role: "IoT/IIoT multi-attack evaluation (includes ransomware, mitm, injection, xss)"
+
+  nf_ton_iot_v2:
+    train_path: "data/raw/06_ToN-IoT/NF-ToN-IoT-v2-train.csv"
+    test_path: "data/raw/06_ToN-IoT/NF-ToN-IoT-v2-test.csv"
+    format: "csv"
+    domain: "netflow_v2"
+    label_column: "Attack"
+    binary_label_column: "Label"
+    benign_label: "Benign"
+    entity_columns: ["IPV4_SRC_ADDR", "IPV4_DST_ADDR", "L4_SRC_PORT", "L4_DST_PORT"]
+    role: "Standardized 43-feature NetFlow v2 large-scale IoT evaluation"
+
+  ton_iot_telemetry_os:
+    path: "data/raw/06_ToN-IoT/telemetry_os"
+    format: "csv"
+    domain: "iot_sensor_and_host_os_telemetry"
+    label_column: "type"
+    binary_label_column: "label"
+    note: "Host/sensor telemetry domain — DO NOT mix columns with network-flow datasets without multimodal design."
+
+  ciciot2023:
+    train_path: "data/raw/07_CICIoT2023/train.parquet"
+    validation_path: "data/raw/07_CICIoT2023/validation.parquet"
+    test_path: "data/raw/07_CICIoT2023/test.parquet"
+    format: "parquet"
+    domain: "iot_network_flow"
+    label_column: "Label"
+    coarse_label_column: "attack_class"
+    benign_label: "BenignTraffic"
+    role: "33+ IoT attack scenario classification & unseen-family testing"
+
+  bot_iot_5pct:
+    path: "data/raw/08_BoT-IoT/bot_final.csv"
+    format: "csv"
+    domain: "iot_botnet_flow"
+    label_column: "category"
+    subcategory_column: "subcategory"
+    binary_label_column: "attack"
+    note: "SEVERE IMBALANCE: only 477 Normal rows vs 3,668,045 attack rows. Do NOT fit benign-only anomaly detectors on this alone."
+
+  cidds_001:
+    path: "data/raw/09_CIDDS-001/extracted/CIDDS-001/traffic"
+    format: "csv"
+    glob: "*/*.csv"
+    domain: "enterprise_netflow"
+    label_column: "class"
+    attack_type_column: "attackType"
+    incident_id_column: "attackID"
+    timestamp_column: "Date first seen"
+    entity_columns: ["Src IP Addr", "Dst IP Addr", "Src Pt", "Dst Pt"]
+    role: "PRIMARY Level 2 Temporal Incident Graph benchmark (has attackID + timestamps + IPs + internal/external org split)"
+
+  cidds_002:
+    path: "data/raw/10_CIDDS-002/extracted/CIDDS-002/traffic"
+    format: "csv"
+    glob: "*.csv"
+    domain: "enterprise_netflow"
+    label_column: "label"
+    attack_type_column: "attackType"
+    incident_id_column: "attackID"
+    timestamp_column: "Date first seen"
+    entity_columns: ["Src IP Addr", "Dst IP Addr", "Src Pt", "Dst Pt"]
+    role: "Level 2 incident graph & scan detection validation (note: label column is 'label', not 'class')"
+
+  hikari:
+    path_2021: "data/raw/11_HIKARI-2021/extracted/ALLFLOWMETER_HIKARI2021.csv"
+    path_2022: "data/raw/11_HIKARI-2021/ALLFLOWMETER_HIKARI2022.csv"
+    format: "csv"
+    domain: "encrypted_traffic_cicflowmeter"
+    label_column_2021: "traffic_category"
+    label_column_2022: "attack_category"
+    binary_label_column: "Label"
+    role: "Encrypted HTTPS brute-force, probing, and cryptominer detection + 2021->2022 temporal drift"
+
+  wustl_iiot_2021:
+    path: "data/raw/12_WUSTL-IIoT-2021/extracted/wustl_iiot_2021.csv"
+    format: "csv"
+    domain: "industrial_iot_flow"
+    label_column: "Traffic"
+    binary_label_column: "Target"
+    benign_label: "normal"
+    timestamp_columns: ["StartTime", "LastTime"]
+    entity_columns: ["SrcAddr", "DstAddr", "Sport", "Dport"]
+    role: "Industrial IoT/SCADA attack detection (DoS, Reconn, CommInj, Backdoor)"
+
+  iot23:
+    path: "data/raw/13_IoT-23"
+    glob: "*.parquet"
+    format: "parquet"
+    domain: "iot_zeek_conn_log"
+    label_column: "label"
+    benign_label: "Benign"
+    timestamp_column: "ts"
+    entity_columns: ["id.orig_h", "id.resp_h", "id.orig_p", "id.resp_p"]
+    role: "IoT malware & C&C botnet behavior (Okiru, Mirai, Torii, PortScan)"
+
+  dohbrw_combined:
+    path: "data/raw/14_DoHBrw_and_Tunnel/extracted"
+    files: ["l1-total-add.csv", "l2-total-add.csv", "l3-total-add.csv"]
+    format: "csv"
+    domain: "encrypted_dns_doh_flow"
+    label_column: "Label"
+    timestamp_column: "TimeStamp"
+    role: "3-level DoH classification: DoH vs NonDoH, Benign vs Malicious, 6 DNS tunneling tools"
+
+  doh_tunnel_hkd:
+    path: "data/raw/15_DoH-Tunnel-HKD/extracted/Total-48h-Augmentation.csv"
+    format: "csv"
+    domain: "encrypted_dns_doh_flow"
+    label_column: "Label"
+    timestamp_column: "TimeStamp"
+    role: "Specialized DNS tunnel tool fingerprinting (dnstt, tcp-over-dns, tuns; no benign rows)"
+
+  mqttset:
+    path: "data/raw/16_MQTTset/MQTTset.csv"
+    format: "csv"
+    domain: "iot_mqtt_cicflowmeter"
+    label_column: "Cat"
+    binary_label_column: "label"
+    timestamp_column: "Timestamp"
+    role: "MQTT protocol attack detection in IoT networks"
+
+  edge_iiotset:
+    path: "data/raw/17_Edge-IIoTset/ML-EdgeIIoT-dataset.csv"
+    format: "csv"
+    domain: "iot_iiot_packet_and_protocol_features"
+    label_column: "Attack_type"
+    binary_label_column: "Attack_label"
+    role: "Multi-layer IoT/IIoT attack evaluation (15 classes; note: community mirror)"
+
+  nsl_kdd:
+    train_path: "data/raw/18_NSL-KDD/train.csv"
+    test_path: "data/raw/18_NSL-KDD/test.csv"
+    multiclass_train_path: "data/raw/18_NSL-KDD/extracted/KDD/KDDTrain+.txt"
+    multiclass_test_path: "data/raw/18_NSL-KDD/extracted/KDD/KDDTest+.txt"
+    format: "csv / txt"
+    domain: "legacy_kdd_connection_records"
+    role: "Classic IDS baseline & quick unit/smoke tests (binary in CSV, multiclass in .txt)"
+
+  cic_ddos2019:
+    train_path: "data/raw/19_CIC-DDoS2019/train.csv"
+    test_path: "data/raw/19_CIC-DDoS2019/test.csv"
+    format: "csv"
+    domain: "network_flow_cicflowmeter_subset"
+    label_column: "Label"
+    benign_label: "BENIGN"
+    role: "Balanced 12-class DrDoS/DDoS benchmark (50k rows per class, 14 selected features)"
+
+  phishing_urls:
+    path: "data/raw/20_Phishing-URLs/PhishBenignDataset.csv"
+    format: "csv"
+    domain: "text_url"
+    label_column: "label"
+    role: "Supplemental application-layer phishing URL detection (separate modality from network flow)"
+
+  sql_injection:
+    path: "data/raw/21_SQL-Injection/Modified_SQL_Dataset.csv"
+    format: "csv"
+    domain: "text_sql_query"
+    label_column: "Label"
+    role: "Supplemental application-layer SQLi payload detection (separate modality from network flow)"
+
+  simargl2021:
+    path: "data/raw/22_SIMARGL2021/extracted"
+    glob: "dataset-part*.csv"
+    format: "csv"
+    domain: "enterprise_netflow_extended"
+    label_column: "LABEL"
+    benign_label: "Normal flow"
+    timestamp_columns: ["FIRST_SWITCHED", "LAST_SWITCHED", "FLOW_START_SEC", "FLOW_END_SEC"]
+    entity_columns: ["IPV4_SRC_ADDR", "IPV4_DST_ADDR", "L4_SRC_PORT", "L4_DST_PORT"]
+    role: "Large-scale 13.5M enterprise NetFlow IDS (SYN Scan, RUDY DoS, Slowloris, NULL/XMAS Scan)"
+
+  federated_ocpp16:
+    path: "data/raw/23_Federated-OCPP1.6-IDS"
+    format: "csv"
+    domain: "ev_charging_ocpp16_and_tcp_ip"
+    layers: ["Balanced_OCPP16_APP_Layer", "Balanced_OCPP16_TCP-IP_Layer"]
+    clients: ["Client_1", "Client_2", "Client_3", "Combined"]
+    role: "FUTURE extension: pre-partitioned multi-organization federated IDS evaluation"

@@ -1,0 +1,63 @@
+name: Cloud Dataset Download (Manual - Zero Mobile Data)
+
+# Runs ONLY when manually triggered from the GitHub Actions UI.
+# Never runs automatically on push so it consumes zero quota/bandwidth unless requested.
+on:
+  workflow_dispatch:
+    inputs:
+      dataset:
+        description: "Dataset to fetch on GitHub servers (cloud-to-cloud)"
+        required: true
+        type: choice
+        default: nsl_kdd
+        options:
+          - nsl_kdd
+          - unsw_nb15_split
+          - cicids2017_ml_csv
+          - cidds_001_external_only
+          - hikari_2021_2022
+      retention_days:
+        description: "Artifact retention days (GitHub Free storage limit applies)"
+        required: false
+        type: number
+        default: 7
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download selected dataset to runner disk
+        shell: bash
+        run: |
+          mkdir -p cloud_data
+          case "${{ inputs.dataset }}" in
+            nsl_kdd)
+              curl -fL --retry 3 -o cloud_data/train.csv "https://huggingface.co/datasets/Mireu-Lab/NSL-KDD/resolve/main/train.csv"
+              curl -fL --retry 3 -o cloud_data/test.csv  "https://huggingface.co/datasets/Mireu-Lab/NSL-KDD/resolve/main/test.csv"
+              ;;
+            unsw_nb15_split)
+              curl -fL --retry 3 -o cloud_data/UNSW-NB15_train_82k_SWAPPED.csv "https://huggingface.co/datasets/Mireu-Lab/UNSW-NB15/resolve/main/train.csv"
+              curl -fL --retry 3 -o cloud_data/UNSW-NB15_test_175k_SWAPPED.csv "https://huggingface.co/datasets/Mireu-Lab/UNSW-NB15/resolve/main/test.csv"
+              curl -fL --retry 3 -o cloud_data/NUSW-NB15_features.csv          "https://huggingface.co/datasets/Mouwiya/UNSW-NB15/resolve/main/NUSW-NB15_features.csv"
+              ;;
+            cicids2017_ml_csv)
+              curl -fL --retry 3 -o cloud_data/MachineLearningCSV.zip "https://huggingface.co/datasets/bencorn/CICIDS2017/resolve/main/csvs/MachineLearningCSV.zip"
+              ;;
+            cidds_001_external_only)
+              curl -fL --retry 3 -o cloud_data/CIDDS-001.zip "https://www.hs-coburg.de/wp-content/uploads/2024/11/CIDDS-001.zip"
+              ;;
+            hikari_2021_2022)
+              curl -fL --retry 3 -o cloud_data/ALLFLOWMETER_HIKARI2021.csv.zip "https://zenodo.org/records/6463389/files/ALLFLOWMETER_HIKARI2021.csv.zip?download=1"
+              curl -fL --retry 3 -o cloud_data/ALLFLOWMETER_HIKARI2022.csv     "https://zenodo.org/records/6463389/files/ALLFLOWMETER_HIKARI2022.csv?download=1"
+              ;;
+          esac
+          (cd cloud_data && sha256sum * > CHECKSUMS.sha256)
+          ls -lh cloud_data
+
+      - name: Upload as GitHub Actions artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dataset-${{ inputs.dataset }}
+          path: cloud_data/
+          retention-days: ${{ inputs.retention_days }}
